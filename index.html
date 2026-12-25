@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BITCOIN 117 — The Language Universe</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <!-- Three.js r128 & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #000000;
+      color: #FFF8E7;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    /* Glassmorphic luxury styling */
+    .glass-panel {
+      background: rgba(10, 8, 5, 0.62);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 209, 102, 0.16);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 248, 231, 0.06);
+    }
+
+    .glass-btn {
+      background: rgba(16, 12, 6, 0.68);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 209, 102, 0.22);
+      color: rgba(255, 248, 231, 0.88);
+      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-btn:hover {
+      border-color: rgba(255, 209, 102, 0.65);
+      color: #FFF8E7;
+      background: rgba(45, 28, 6, 0.72);
+      box-shadow: 0 0 18px rgba(247, 147, 26, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .glass-btn.active {
+      border-color: #FFD166;
+      color: #FFD166;
+      background: rgba(247, 147, 26, 0.18);
+      box-shadow: 0 0 22px rgba(247, 147, 26, 0.35);
+    }
+
+    /* Custom subtle scrollbar for 117 language modal */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 209, 102, 0.28);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 209, 102, 0.55);
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .gold-text-glow {
+      text-shadow: 0 0 16px rgba(247, 147, 26, 0.45);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; box-shadow: 0 0 8px #FFD166; }
+      50% { opacity: 0.4; box-shadow: 0 0 2px #F7931A; }
+    }
+    .pulse-dot {
+      animation: pulseDot 2.2s ease-in-out infinite;
+    }
+
+    /* Loading fade out */
+    #loader {
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    #loader.hidden-loader {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Inspection badge transition */
+    #inspect-card {
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Overlay -->
+  <div id="loader" class="fixed inset-0 z-50 bg-black flex flex-col items-center justify-center px-6 text-center">
+    <div class="text-5xl md:text-6xl font-light text-[#FFD166] gold-text-glow mb-4 tracking-wider">₿</div>
+    <div class="text-xs md:text-sm tracking-[0.42em] uppercase text-[#FFF8E7]/85 font-light mb-2">BITCOIN 117</div>
+    <div class="text-[11px] tracking-[0.25em] uppercase text-[#FFD166]/60 mb-6">Synthesizing 117 Languages Atlas…</div>
+    <div class="w-48 h-[1px] bg-white/10 overflow-hidden relative">
+      <div id="loader-bar" class="h-full bg-gradient-to-r from-[#8C4000] via-[#FFD166] to-[#FFF8E7] w-1/3 transition-all duration-300"></div>
+    </div>
+  </div>
+
+  <!-- 3D WebGL Canvas -->
+  <div id="canvas-container"></div>
+
+  <!-- Top-Left Minimal Header & Zoom Level Indicator -->
+  <header class="fixed top-4 left-4 md:top-7 md:left-7 z-20 pointer-events-none max-w-[calc(100vw-2rem)]">
+    <div class="flex flex-col gap-1.5">
+      <div class="flex items-center gap-2.5">
+        <span class="text-[#FFD166] text-xl md:text-2xl font-light gold-text-glow leading-none">₿</span>
+        <h1 class="text-sm md:text-lg font-light tracking-[0.28em] text-[#FFF8E7] uppercase leading-none">
+          BITCOIN <span class="text-[#FFD166] font-normal">117</span>
+        </h1>
+      </div>
+      <p class="text-[10px] md:text-[11px] tracking-[0.32em] text-[#FFF8E7]/50 uppercase pl-7 md:pl-8">
+        The Language Universe
+      </p>
+
+      <!-- Live Zoom LOD Pill -->
+      <div class="mt-2 pl-0 md:pl-1 inline-flex items-center gap-2 glass-panel rounded-full px-3.5 py-1.5 w-fit">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#FFD166] pulse-dot"></span>
+        <span id="zoom-level-label" class="font-mono-tech text-[10px] md:text-[11px] tracking-[0.16em] text-[#FFD166] uppercase">
+          LEVEL 1 — DISTANCE
+        </span>
+      </div>
+
+      <!-- Active Language Filter Chip (visible when a specific language is selected) -->
+      <div id="active-lang-chip" class="hidden pointer-events-auto mt-1 pl-0 md:pl-1 inline-flex items-center gap-2 glass-panel rounded-full px-3 py-1 w-fit border-[#FFD166]/45">
+        <span id="active-lang-text" class="text-[10px] tracking-[0.14em] text-[#FFF8E7] uppercase"></span>
+        <button id="clear-lang-btn" class="text-[#FFD166] hover:text-white text-xs leading-none ml-1 cursor-pointer" title="Show All 117 Languages">✕</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Top-Right Subtle Stats -->
+  <div class="hidden sm:flex fixed top-7 right-7 z-20 pointer-events-none flex-col items-end gap-1">
+    <div class="font-mono-tech text-[10px] tracking-[0.2em] text-[#FFF8E7]/45 uppercase">
+      <span id="voxel-count-stat" class="text-[#FFD166]/85">0</span> VOXELS &middot; 117 LANGUAGES
+    </div>
+    <div class="text-[9px] tracking-[0.22em] text-[#FFF8E7]/30 uppercase">
+      Drag to orbit &middot; Scroll / Pinch to reveal words &middot; © 2026 K.RANAA
+    </div>
+  </div>
+
+  <!-- Bottom Minimalist Control Bar -->
+  <footer class="fixed bottom-4 md:bottom-6 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2.5 w-[calc(100%-1.5rem)] max-w-3xl">
+    <nav class="glass-panel rounded-full px-2 py-1.5 md:px-3 md:py-2 flex items-center justify-center gap-1.5 md:gap-2 flex-wrap">
+      <button id="btn-assemble" class="glass-btn active rounded-full px-3.5 md:px-4 py-1.5 md:py-2 text-[10px] md:text-[11px] tracking-[0.16em] uppercase flex items-center gap-1.5 cursor-pointer" title="Assemble / Scatter Blocks">
+        <svg class="w-3.5 h-3.5 text-[#FFD166]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="9" y="15" width="6" height="6" rx="1"/>
+          <path d="M9 6h6M6 9v3a3 3 0 0 0 3 3M18 9v3a3 3 0 0 1-3 3"/>
+        </svg>
+        <span id="btn-assemble-label">Build Bitcoin</span>
+      </button>
+
+      <button id="btn-autorotate" class="glass-btn active rounded-full px-3 md:px-4 py-1.5 md:py-2 text-[10px] md:text-[11px] tracking-[0.16em] uppercase flex items-center gap-1.5 cursor-pointer" title="Toggle Auto-Rotate">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+        </svg>
+        <span class="hidden sm:inline">Rotate</span>
+      </button>
+
+      <button id="btn-zoom-in" class="glass-btn rounded-full px-2.5 md:px-3 py-1.5 md:py-2 text-[10px] md:text-[11px] tracking-[0.16em] uppercase flex items-center gap-1 cursor-pointer" title="Zoom In">
+        <svg class="w-3.5 h-3.5 text-[#FFD166]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
+        </svg>
+        <span class="hidden md:inline">In</span>
+      </button>
+
+      <button id="btn-zoom-out" class="glass-btn rounded-full px-2.5 md:px-3 py-1.5 md:py-2 text-[10px] md:text-[11px] tracking-[0.16em] uppercase flex items-center gap-1 cursor-pointer" title="Zoom Out">
+        <svg class="w-3.5 h-3.5 text-[#FFD166]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/>
+        </svg>
+        <span class="hidden md:inline">Out</span>
+      </button>
+
+      <button id="btn-reset" class="glass-btn rounded-full px-3 md:px-4 py-1.5 md:py-2 text-[10px] md:text-[11px] tracking-[0.16em] uppercase flex items-center gap-1.5 cursor-pointer" title="Reset Camera">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="3"/><path d="M3 12h3m12 0h3M12 3v3m0 12v3"/>
+        </svg>
+        <span class="hidden sm:inline">Reset</span>
+      </button>
+
+      <button id="btn-languages" class="glass-btn rounded-full px-3.5 md:px-4 py-1.5 md:py-2 text-[10px] md:text-[11px] tracking-[0.16em] uppercase flex items-center gap-1.5 cursor-pointer" title="Select Language (117 Languages)">
+        <svg class="w-3.5 h-3.5 text-[#FFD166]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+        <span>117 Languages</span>
+      </button>
+
+      <button id="btn-fullscreen" class="glass-btn rounded-full px-3 md:px-3.5 py-1.5 md:py-2 text-[10px] md:text-[11px] tracking-[0.16em] uppercase flex items-center cursor-pointer" title="Toggle Fullscreen">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+        </svg>
+      </button>
+    </nav>
+
+    <!-- Poetic Micro-Tagline -->
+    <p class="text-[9px] md:text-[10px] tracking-[0.22em] text-[#FFF8E7]/40 uppercase text-center px-2">
+      From a distance, one Bitcoin. Up close, 117 languages &amp; Bitcoin Lovers.
+    </p>
+  </footer>
+
+  <!-- Searchable 117 Languages Selector Modal -->
+  <div id="lang-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-2xl max-h-[82vh] flex flex-col overflow-hidden border border-[#FFD166]/30">
+      <!-- Modal Header -->
+      <div class="p-5 pb-3 border-b border-white/10 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm md:text-base tracking-[0.24em] uppercase text-[#FFF8E7] font-light">
+            THE <span class="text-[#FFD166]">117</span> LANGUAGES
+          </h2>
+          <p class="text-[10px] tracking-[0.16em] uppercase text-[#FFF8E7]/45 mt-0.5">
+            Select any language to isolate &amp; fly into its voxel
+          </p>
+        </div>
+        <button id="close-modal-btn" class="glass-btn rounded-full w-8 h-8 flex items-center justify-center text-sm cursor-pointer">✕</button>
+      </div>
+
+      <!-- Search & All 117 Button -->
+      <div class="p-4 pb-3 flex flex-col sm:flex-row gap-2.5 border-b border-white/5">
+        <input id="lang-search" type="text" placeholder="Search language, native script, word, region…"
+               class="flex-1 bg-black/60 border border-[#FFD166]/25 rounded-full px-4 py-2 text-xs text-[#FFF8E7] placeholder-[#FFF8E7]/35 focus:outline-none focus:border-[#FFD166]" />
+        <button id="select-all-117-btn" class="glass-btn active rounded-full px-4 py-2 text-[10px] tracking-[0.18em] uppercase cursor-pointer whitespace-nowrap">
+          Show All 117
+        </button>
+      </div>
+
+      <!-- Language Grid -->
+      <div id="lang-grid" class="flex-1 overflow-y-auto custom-scroll p-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. STRUCTURED 117-LANGUAGE DATASET
+     * Authentic translations spanning global scripts for Bitcoin core concepts:
+     * Freedom, Sovereignty, Trust, Money, Ledger, Consensus, Value, Code, etc.
+     *************************************************************************/
+    const LANGUAGES_117 = [
+      { id: 0, code: "en", name: "English", nativeName: "English", region: "Global", word: "Freedom", meaning: "Freedom" },
+      { id: 1, code: "hi", name: "Hindi", nativeName: "हिन्दी", region: "South Asia", word: "स्वतंत्रता", meaning: "Freedom" },
+      { id: 2, code: "zh", name: "Mandarin Chinese", nativeName: "中文", region: "East Asia", word: "自由", meaning: "Freedom" },
+      { id: 3, code: "es", name: "Spanish", nativeName: "Español", region: "Europe / Americas", word: "Libertad", meaning: "Freedom" },
+      { id: 4, code: "fr", name: "French", nativeName: "Français", region: "Europe / Africa", word: "Liberté", meaning: "Freedom" },
+      { id: 5, code: "ar", name: "Arabic", nativeName: "العربية", region: "MENA", word: "حرية", meaning: "Freedom" },
+      { id: 6, code: "bn", name: "Bengali", nativeName: "বাংলা", region: "South Asia", word: "স্বাধীনতা", meaning: "Freedom" },
+      { id: 7, code: "ru", name: "Russian", nativeName: "Русский", region: "Eurasia", word: "Свобода", meaning: "Freedom" },
+      { id: 8, code: "pt", name: "Portuguese", nativeName: "Português", region: "Europe / Americas", word: "Liberdade", meaning: "Freedom" },
+      { id: 9, code: "ur", name: "Urdu", nativeName: "اردو", region: "South Asia", word: "آزادی", meaning: "Freedom" },
+      { id: 10, code: "ja", name: "Japanese", nativeName: "日本語", region: "East Asia", word: "自由", meaning: "Freedom" },
+      { id: 11, code: "de", name: "German", nativeName: "Deutsch", region: "Europe", word: "Freiheit", meaning: "Freedom" },
+      { id: 12, code: "ko", name: "Korean", nativeName: "한국어", region: "East Asia", word: "자유", meaning: "Freedom" },
+      { id: 13, code: "tr", name: "Turkish", nativeName: "Türkçe", region: "Eurasia", word: "Özgürlük", meaning: "Freedom" },
+      { id: 14, code: "it", name: "Italian", nativeName: "Italiano", region: "Europe", word: "Libertà", meaning: "Freedom" },
+      { id: 15, code: "vi", name: "Vietnamese", nativeName: "Tiếng Việt", region: "Southeast Asia", word: "Tự do", meaning: "Freedom" },
+      { id: 16, code: "th", name: "Thai", nativeName: "ไทย", region: "Southeast Asia", word: "เสรีภาพ", meaning: "Freedom" },
+      { id: 17, code: "fa", name: "Persian", nativeName: "فارسی", region: "West Asia", word: "آزادی", meaning: "Freedom" },
+      { id: 18, code: "pl", name: "Polish", nativeName: "Polski", region: "Europe", word: "Wolność", meaning: "Freedom" },
+      { id: 19, code: "uk", name: "Ukrainian", nativeName: "Українська", region: "Europe", word: "Свобода", meaning: "Freedom" },
+      { id: 20, code: "nl", name: "Dutch", nativeName: "Nederlands", region: "Europe", word: "Vrijheid", meaning: "Freedom" },
+      { id: 21, code: "el", name: "Greek", nativeName: "Ελληνικά", region: "Europe", word: "Ελευθερία", meaning: "Freedom" },
+      { id: 22, code: "he", name: "Hebrew", nativeName: "עברית", region: "West Asia", word: "חופש", meaning: "Freedom" },
+      { id: 23, code: "ta", name: "Tamil", nativeName: "தமிழ்", region: "South Asia", word: "சுதந்திரம்", meaning: "Freedom" },
+      { id: 24, code: "te", name: "Telugu", nativeName: "తెలుగు", region: "South Asia", word: "స్వేచ్ఛ", meaning: "Freedom" },
+      { id: 25, code: "mr", name: "Marathi", nativeName: "मराठी", region: "South Asia", word: "स्वातंत्र्य", meaning: "Freedom" },
+      { id: 26, code: "gu", name: "Gujarati", nativeName: "ગુજરાતી", region: "South Asia", word: "સ્વતંત્રતા", meaning: "Freedom" },
+      { id: 27, code: "kn", name: "Kannada", nativeName: "ಕನ್ನಡ", region: "South Asia", word: "ಸ್ವಾತಂತ್ರ್ಯ", meaning: "Freedom" },
+      { id: 28, code: "ml", name: "Malayalam", nativeName: "മലയാളം", region: "South Asia", word: "സ്വാതന്ത്ര്യം", meaning: "Freedom" },
+      { id: 29, code: "pa", name: "Punjabi", nativeName: "ਪੰਜਾਬੀ", region: "South Asia", word: "ਆਜ਼ਾਦੀ", meaning: "Freedom" },
+      { id: 30, code: "id", name: "Indonesian", nativeName: "Bahasa Indonesia", region: "Southeast Asia", word: "Bebas", meaning: "Free" },
+      { id: 31, code: "ms", name: "Malay", nativeName: "Bahasa Melayu", region: "Southeast Asia", word: "Merdeka", meaning: "Freedom" },
+      { id: 32, code: "tl", name: "Tagalog", nativeName: "Tagalog", region: "Southeast Asia", word: "Kalayaan", meaning: "Freedom" },
+      { id: 33, code: "sw", name: "Swahili", nativeName: "Kiswahili", region: "East Africa", word: "Uhuru", meaning: "Freedom" },
+      { id: 34, code: "am", name: "Amharic", nativeName: "አማርኛ", region: "East Africa", word: "ነፃነት", meaning: "Freedom" },
+      { id: 35, code: "yo", name: "Yoruba", nativeName: "Yorùbá", region: "West Africa", word: "Ominira", meaning: "Freedom" },
+      { id: 36, code: "ha", name: "Hausa", nativeName: "Hausa", region: "West Africa", word: "Yanci", meaning: "Freedom" },
+      { id: 37, code: "ig", name: "Igbo", nativeName: "Igbo", region: "West Africa", word: "Nnwere", meaning: "Freedom" },
+      { id: 38, code: "zu", name: "Zulu", nativeName: "isiZulu", region: "Southern Africa", word: "Inkululeko", meaning: "Freedom" },
+      { id: 39, code: "xh", name: "Xhosa", nativeName: "isiXhosa", region: "Southern Africa", word: "Inkululeko", meaning: "Freedom" },
+      { id: 40, code: "af", name: "Afrikaans", nativeName: "Afrikaans", region: "Southern Africa", word: "Vryheid", meaning: "Freedom" },
+      { id: 41, code: "sv", name: "Swedish", nativeName: "Svenska", region: "Europe", word: "Frihet", meaning: "Freedom" },
+      { id: 42, code: "no", name: "Norwegian", nativeName: "Norsk", region: "Europe", word: "Frihet", meaning: "Freedom" },
+      { id: 43, code: "da", name: "Danish", nativeName: "Dansk", region: "Europe", word: "Frihed", meaning: "Freedom" },
+      { id: 44, code: "fi", name: "Finnish", nativeName: "Suomi", region: "Europe", word: "Vapaus", meaning: "Freedom" },
+      { id: 45, code: "is", name: "Icelandic", nativeName: "Íslenska", region: "Europe", word: "Frelsi", meaning: "Freedom" },
+      { id: 46, code: "cs", name: "Czech", nativeName: "Čeština", region: "Europe", word: "Svoboda", meaning: "Freedom" },
+      { id: 47, code: "sk", name: "Slovak", nativeName: "Slovenčina", region: "Europe", word: "Sloboda", meaning: "Freedom" },
+      { id: 48, code: "hu", name: "Hungarian", nativeName: "Magyar", region: "Europe", word: "Szabadság", meaning: "Freedom" },
+      { id: 49, code: "ro", name: "Romanian", nativeName: "Română", region: "Europe", word: "Libertate", meaning: "Freedom" },
+      { id: 50, code: "bg", name: "Bulgarian", nativeName: "Български", region: "Europe", word: "Свобода", meaning: "Freedom" },
+      { id: 51, code: "sr", name: "Serbian", nativeName: "Српски", region: "Europe", word: "Слобода", meaning: "Freedom" },
+      { id: 52, code: "hr", name: "Croatian", nativeName: "Hrvatski", region: "Europe", word: "Sloboda", meaning: "Freedom" },
+      { id: 53, code: "sl", name: "Slovenian", nativeName: "Slovenščina", region: "Europe", word: "Svoboda", meaning: "Freedom" },
+      { id: 54, code: "bs", name: "Bosnian", nativeName: "Bosanski", region: "Europe", word: "Sloboda", meaning: "Freedom" },
+      { id: 55, code: "sq", name: "Albanian", nativeName: "Shqip", region: "Europe", word: "Liri", meaning: "Freedom" },
+      { id: 56, code: "mk", name: "Macedonian", nativeName: "Македонски", region: "Europe", word: "Слобода", meaning: "Freedom" },
+      { id: 57, code: "lt", name: "Lithuanian", nativeName: "Lietuvių", region: "Europe", word: "Laisvė", meaning: "Freedom" },
+      { id: 58, code: "lv", name: "Latvian", nativeName: "Latviešu", region: "Europe", word: "Brīvība", meaning: "Freedom" },
+      { id: 59, code: "et", name: "Estonian", nativeName: "Eesti", region: "Europe", word: "Vabadus", meaning: "Freedom" },
+      { id: 60, code: "ga", name: "Irish", nativeName: "Gaeilge", region: "Europe", word: "Saoirse", meaning: "Freedom" },
+      { id: 61, code: "cy", name: "Welsh", nativeName: "Cymraeg", region: "Europe", word: "Rhyddid", meaning: "Freedom" },
+      { id: 62, code: "gd", name: "Scottish Gaelic", nativeName: "Gàidhlig", region: "Europe", word: "Saorsa", meaning: "Freedom" },
+      { id: 63, code: "eu", name: "Basque", nativeName: "Euskara", region: "Europe", word: "Askatasun", meaning: "Freedom" },
+      { id: 64, code: "ca", name: "Catalan", nativeName: "Català", region: "Europe", word: "Llibertat", meaning: "Freedom" },
+      { id: 65, code: "gl", name: "Galician", nativeName: "Galego", region: "Europe", word: "Liberdade", meaning: "Freedom" },
+      { id: 66, code: "mt", name: "Maltese", nativeName: "Malti", region: "Europe", word: "Libertà", meaning: "Freedom" },
+      { id: 67, code: "be", name: "Belarusian", nativeName: "Беларуская", region: "Europe", word: "Свабода", meaning: "Freedom" },
+      { id: 68, code: "ka", name: "Georgian", nativeName: "ქართული", region: "Caucasus", word: "თავისუფლება", meaning: "Freedom" },
+      { id: 69, code: "hy", name: "Armenian", nativeName: "Հայերեն", region: "Caucasus", word: "Ազատություն", meaning: "Freedom" },
+      { id: 70, code: "az", name: "Azerbaijani", nativeName: "Azərbaycan", region: "Caucasus", word: "Azadlıq", meaning: "Freedom" },
+      { id: 71, code: "kk", name: "Kazakh", nativeName: "Қазақша", region: "Central Asia", word: "Еркіндік", meaning: "Freedom" },
+      { id: 72, code: "uz", name: "Uzbek", nativeName: "Oʻzbekcha", region: "Central Asia", word: "Ozodlik", meaning: "Freedom" },
+      { id: 73, code: "ky", name: "Kyrgyz", nativeName: "Кыргызча", region: "Central Asia", word: "Эркиндик", meaning: "Freedom" },
+      { id: 74, code: "tg", name: "Tajik", nativeName: "Тоҷикӣ", region: "Central Asia", word: "Озодӣ", meaning: "Freedom" },
+      { id: 75, code: "tk", name: "Turkmen", nativeName: "Türkmençe", region: "Central Asia", word: "Azatlyk", meaning: "Freedom" },
+      { id: 76, code: "mn", name: "Mongolian", nativeName: "Монгол", region: "East Asia", word: "Эрх чөлөө", meaning: "Freedom" },
+      { id: 77, code: "ps", name: "Pashto", nativeName: "پښتو", region: "South Asia", word: "خپلواکي", meaning: "Freedom" },
+      { id: 78, code: "ku", name: "Kurdish", nativeName: "Kurdî", region: "West Asia", word: "Azadî", meaning: "Freedom" },
+      { id: 79, code: "sd", name: "Sindhi", nativeName: "سنڌي", region: "South Asia", word: "آزادي", meaning: "Freedom" },
+      { id: 80, code: "ne", name: "Nepali", nativeName: "नेपाली", region: "South Asia", word: "स्वतन्त्रता", meaning: "Freedom" },
+      { id: 81, code: "si", name: "Sinhala", nativeName: "සිංහල", region: "South Asia", word: "නිදහස", meaning: "Freedom" },
+      { id: 82, code: "or", name: "Odia", nativeName: "ଓଡ଼ିଆ", region: "South Asia", word: "ସ୍ୱାଧୀନତା", meaning: "Freedom" },
+      { id: 83, code: "as", name: "Assamese", nativeName: "অসমীয়া", region: "South Asia", word: "স্বাধীনতা", meaning: "Freedom" },
+      { id: 84, code: "sa", name: "Sanskrit", nativeName: "संस्कृतम्", region: "South Asia", word: "सत्यम्", meaning: "Truth" },
+      { id: 85, code: "my", name: "Burmese", nativeName: "မြန်မာ", region: "Southeast Asia", word: "လွတ်လပ်မှု", meaning: "Freedom" },
+      { id: 86, code: "km", name: "Khmer", nativeName: "ខ្មែរ", region: "Southeast Asia", word: "សេរីភាព", meaning: "Freedom" },
+      { id: 87, code: "lo", name: "Lao", nativeName: "ລາວ", region: "Southeast Asia", word: "ເສລີພາບ", meaning: "Freedom" },
+      { id: 88, code: "bo", name: "Tibetan", nativeName: "བོད་ཡིག", region: "Central Asia", word: "རང་དབང་", meaning: "Freedom" },
+      { id: 89, code: "jv", name: "Javanese", nativeName: "Basa Jawa", region: "Southeast Asia", word: "Mardika", meaning: "Freedom" },
+      { id: 90, code: "su", name: "Sundanese", nativeName: "Basa Sunda", region: "Southeast Asia", word: "Kamerdékaan", meaning: "Freedom" },
+      { id: 91, code: "ceb", name: "Cebuano", nativeName: "Cebuano", region: "Southeast Asia", word: "Kagawasan", meaning: "Freedom" },
+      { id: 92, code: "so", name: "Somali", nativeName: "Soomaali", region: "East Africa", word: "Xorriyad", meaning: "Freedom" },
+      { id: 93, code: "om", name: "Oromo", nativeName: "Afaan Oromoo", region: "East Africa", word: "Bilisummaa", meaning: "Freedom" },
+      { id: 94, code: "ti", name: "Tigrinya", nativeName: "ትግርኛ", region: "East Africa", word: "ናጽነት", meaning: "Freedom" },
+      { id: 95, code: "mg", name: "Malagasy", nativeName: "Malagasy", region: "Africa", word: "Fahalalahana", meaning: "Freedom" },
+      { id: 96, code: "rw", name: "Kinyarwanda", nativeName: "Ikinyarwanda", region: "East Africa", word: "Ubwisanzure", meaning: "Freedom" },
+      { id: 97, code: "sn", name: "Shona", nativeName: "chiShona", region: "Southern Africa", word: "Rusununguko", meaning: "Freedom" },
+      { id: 98, code: "ny", name: "Chichewa", nativeName: "Chichewa", region: "Southern Africa", word: "Ufulu", meaning: "Freedom" },
+      { id: 99, code: "st", name: "Sesotho", nativeName: "Sesotho", region: "Southern Africa", word: "Tokoloho", meaning: "Freedom" },
+      { id: 100, code: "tn", name: "Setswana", nativeName: "Setswana", region: "Southern Africa", word: "Kgololesego", meaning: "Freedom" },
+      { id: 101, code: "tw", name: "Twi", nativeName: "Twi", region: "West Africa", word: "Ahofadi", meaning: "Freedom" },
+      { id: 102, code: "wo", name: "Wolof", nativeName: "Wolof", region: "West Africa", word: "Nopalu", meaning: "Freedom" },
+      { id: 103, code: "la", name: "Latin", nativeName: "Latina", region: "Classical", word: "Veritas", meaning: "Truth" },
+      { id: 104, code: "eo", name: "Esperanto", nativeName: "Esperanto", region: "Global", word: "Libereco", meaning: "Freedom" },
+      { id: 105, code: "mi", name: "Māori", nativeName: "Te Reo Māori", region: "Oceania", word: "Mana", meaning: "Sovereignty" },
+      { id: 106, code: "sm", name: "Samoan", nativeName: "Gagana Sāmoa", region: "Oceania", word: "Saʻolotoga", meaning: "Freedom" },
+      { id: 107, code: "haw", name: "Hawaiian", nativeName: "ʻŌlelo Hawaiʻi", region: "Oceania", word: "Kūʻokoʻa", meaning: "Independence" },
+      { id: 108, code: "ht", name: "Haitian Creole", nativeName: "Kreyòl Ayisyen", region: "Caribbean", word: "Libète", meaning: "Freedom" },
+      { id: 109, code: "qu", name: "Quechua", nativeName: "Runa Simi", region: "South America", word: "Qispikay", meaning: "Freedom" },
+      { id: 110, code: "gn", name: "Guarani", nativeName: "Avañe'ẽ", region: "South America", word: "Sãso", meaning: "Freedom" },
+      { id: 111, code: "yue", name: "Cantonese", nativeName: "廣東話", region: "East Asia", word: "信任", meaning: "Trust" },
+      { id: 112, code: "lb", name: "Luxembourgish", nativeName: "Lëtzebuergesch", region: "Europe", word: "Fräiheet", meaning: "Freedom" },
+      { id: 113, code: "fy", name: "Frisian", nativeName: "Frysk", region: "Europe", word: "Frijheid", meaning: "Freedom" },
+      { id: 114, code: "br", name: "Breton", nativeName: "Brezhoneg", region: "Europe", word: "Frankiz", meaning: "Freedom" },
+      { id: 115, code: "yi", name: "Yiddish", nativeName: "ייִדיש", region: "Global", word: "אמת", meaning: "Truth" },
+      { id: 116, code: "en-bc", name: "Bitcoin Protocol", nativeName: "SHA-256", region: "Cyberspace", word: "21M", meaning: "Fixed Supply" }
+    ];
+
+    /*************************************************************************
+     * 2. GLOBAL SCENE STATE & VARIABLES
+     *************************************************************************/
+    const ATLAS_COLS = 12;
+    const ATLAS_ROWS = 11; // 132 slots (117 languages + special Bitcoin Lovers tags)
+    const SPECIAL_TAGS = [
+      { word: "Bitcoin Lovers", code: "BTC", meaning: "Community" },
+      { word: "BTC Lovers", code: "LOVE", meaning: "Community" },
+      { word: "HODL", code: "HODL", meaning: "Conviction" },
+      { word: "Satoshi", code: "2009", meaning: "Creator" },
+      { word: "Bitcoin Community", code: "P2P", meaning: "Network" },
+      { word: "21 Million", code: "CAP", meaning: "Scarcity" },
+      { word: "Decentralized", code: "NODE", meaning: "Architecture" },
+      { word: "Peer to Peer", code: "E-CASH", meaning: "Money" }
+    ];
+    let scene, camera, renderer, controls;
+    let voxelMesh, haloMesh, dustPoints, starPoints;
+    let chainLines, chainPositions, chainUniforms;
+    let chainPairs = []; // [idxA, idxB, ...] linking adjacent blocks like a live blockchain ledger
+    let voxelData = []; // { x, y, z, gx, gy, gz, cx, cy, cz, delay, langIndex, isFront, depthNorm }
+    let uniforms;
+    let autoRotate = true;
+    let selectedLangId = -1; // -1 = ALL 117
+
+    // Scatter-to-Symmetry & Live Assembly Animation State
+    let isAssembled = false;      // Starts scattered in clean symmetrical horizontal lines
+    let assemblyTarget = 0.0;     // 0 = Symmetry Lines Grid, 1 = Assembled Bitcoin Coin
+    let assemblyProgress = 0.0;   // Master timeline progress (0..1)
+    let animDummy = new THREE.Object3D();
+    let hasTriggeredScrollAssemble = false;
+
+    // Smooth camera fly-to target state
+    let flyActive = false;
+    let flyStartPos = new THREE.Vector3();
+    let flyEndPos = new THREE.Vector3();
+    let flyStartTarget = new THREE.Vector3();
+    let flyEndTarget = new THREE.Vector3();
+    let flyProgress = 0;
+    let flyDuration = 1.65;
+
+    const DEFAULT_CAM_POS = new THREE.Vector3(14, 3, 52);
+    const DEFAULT_TARGET = new THREE.Vector3(0, 0, 0);
+
+    const clock = new THREE.Clock();
+
+    /*************************************************************************
+     * 3. GENERATE GPU-EFFICIENT 117-LANGUAGE TEXTURE ATLAS (2048x2048)
+     *************************************************************************/
+    function createTextAtlas() {
+      const size = 2048;
+      const cellW = size / ATLAS_COLS;
+      const cellH = size / ATLAS_ROWS;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      // Deep dark backing inside each tile for sharp glow contrast
+      ctx.fillStyle = '#080502';
+      ctx.fillRect(0, 0, size, size);
+
+      const totalSlots = ATLAS_COLS * ATLAS_ROWS;
+      for (let i = 0; i < totalSlots; i++) {
+        const col = i % ATLAS_COLS;
+        const row = Math.floor(i / ATLAS_COLS);
+        const x = col * cellW;
+        const y = row * cellH;
+        const cx = x + cellW * 0.5;
+        const cy = y + cellH * 0.5;
+
+        const isSpecial = i >= LANGUAGES_117.length && i < LANGUAGES_117.length + SPECIAL_TAGS.length;
+        const entry = isSpecial ? SPECIAL_TAGS[i - LANGUAGES_117.length] : LANGUAGES_117[i];
+        const label = entry ? entry.word : '₿';
+
+        // Tile background gradient
+        const grad = ctx.createRadialGradient(cx, cy, cellW * 0.05, cx, cy, cellW * 0.62);
+        if (isSpecial) {
+          grad.addColorStop(0, 'rgba(92, 48, 6, 0.96)');
+          grad.addColorStop(1, 'rgba(14, 7, 2, 0.98)');
+        } else {
+          grad.addColorStop(0, 'rgba(56, 32, 8, 0.92)');
+          grad.addColorStop(1, 'rgba(8, 4, 1, 0.98)');
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(x + 4, y + 4, cellW - 8, cellH - 8);
+
+        // Crisp luminous micro-border frame
+        ctx.strokeStyle = isSpecial ? 'rgba(255, 248, 231, 0.78)' : 'rgba(255, 209, 102, 0.55)';
+        ctx.lineWidth = isSpecial ? 4 : 3;
+        const pad = 7;
+        ctx.strokeRect(x + pad, y + pad, cellW - pad * 2, cellH - pad * 2);
+
+        // Subtle corner ticks
+        ctx.fillStyle = 'rgba(255, 248, 231, 0.85)';
+        const tick = 6;
+        ctx.fillRect(x + pad - 1, y + pad - 1, tick, tick);
+        ctx.fillRect(x + cellW - pad - tick + 1, y + cellH - pad - tick + 1, tick, tick);
+
+        // Render word centered and dynamically sized so it never clips
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const maxTextW = cellW * 0.84;
+        let fontSize = Math.floor(cellH * (isSpecial ? 0.24 : 0.28));
+        const fontFamily = '"Inter", "Noto Sans", "Segoe UI", "Apple SD Gothic Neo", "Hiragino Sans", "Microsoft YaHei", sans-serif';
+        ctx.font = `600 ${fontSize}px ${fontFamily}`;
+
+        let measured = ctx.measureText(label).width;
+        while (measured > maxTextW && fontSize > 12) {
+          fontSize -= 2;
+          ctx.font = `600 ${fontSize}px ${fontFamily}`;
+          measured = ctx.measureText(label).width;
+        }
+
+        // Outer amber glow pass
+        ctx.shadowColor = '#F7931A';
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = '#FFD166';
+        ctx.fillText(label, cx, cy - 2);
+
+        // Warm-white core pass for razor readability
+        ctx.shadowBlur = 3;
+        ctx.shadowColor = '#FFF8E7';
+        ctx.fillStyle = '#FFF8E7';
+        ctx.fillText(label, cx, cy - 2);
+
+        // Micro language code at bottom-center of tile
+        if (entry) {
+          ctx.shadowBlur = 0;
+          ctx.font = `400 ${Math.floor(cellH * 0.085)}px "JetBrains Mono", monospace`;
+          ctx.fillStyle = isSpecial ? 'rgba(255, 248, 231, 0.9)' : 'rgba(255, 209, 102, 0.72)';
+          ctx.fillText(entry.code.toUpperCase(), cx, y + cellH - 22);
+        }
+
+        ctx.restore();
+      }
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.minFilter = THREE.LinearMipmapLinearFilter;
+      texture.magFilter = THREE.LinearFilter;
+      texture.generateMipmaps = true;
+      texture.needsUpdate = true;
+      return texture;
+    }
+
+    /*************************************************************************
+     * 4. SAMPLE 3D VOLUMETRIC FULL BITCOIN LOGO (DISC + TILTED ₿)
+     * Builds thousands of glowing 3D voxel blocks with real Z-thickness:
+     * outer rim + coin body + raised beveled tilted ₿ emblem.
+     *************************************************************************/
+    function buildBitcoinVoxels() {
+      const maskSize = 180;
+      const canvas = document.createElement('canvas');
+      canvas.width = maskSize;
+      canvas.height = maskSize;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, maskSize, maskSize);
+
+      // Draw bold iconic ~14-degree tilted ₿ emblem inside the coin
+      ctx.save();
+      ctx.translate(maskSize * 0.5, maskSize * 0.505);
+      ctx.rotate(-0.24);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '900 108px "Arial Black", "Inter", system-ui, sans-serif';
+      ctx.fillText('₿', 0, 3);
+      ctx.restore();
+
+      const imgData = ctx.getImageData(0, 0, maskSize, maskSize).data;
+
+      const step = 3;
+      const spacing = 0.72;
+      const voxels = [];
+      const half = maskSize * 0.5;
+      const coinOuterR = 82;
+      const coinRimInnerR = 71;
+
+      for (let y = 0; y < maskSize; y += step) {
+        for (let x = 0; x < maskSize; x += step) {
+          const dx = x - half;
+          const dy = y - half;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist > coinOuterR) continue;
+
+          const idx = (y * maskSize + x) * 4;
+          const isSymbol = imgData[idx] > 128;
+          const isRim = dist >= coinRimInnerR;
+
+          // Build volumetric Z layers: symbol & rim protrude outward in 3D
+          let zMin = -1;
+          let zMax = 1;
+          if (isRim) {
+            zMin = -2;
+            zMax = 2;
+          }
+          if (isSymbol) {
+            zMin = -3;
+            zMax = 3;
+          }
+
+          for (let z = zMin; z <= zMax; z++) {
+            const px = dx * (spacing / step) * 0.92;
+            const py = -dy * (spacing / step) * 0.92;
+            const pz = z * (spacing * 0.92);
+
+            const hash = Math.abs(Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453);
+            let langIndex = Math.floor(hash) % LANGUAGES_117.length;
+            let isSpecialTag = false;
+
+            // Sprinkle special "Bitcoin Lovers" / "HODL" / "Satoshi" tags on visible front blocks
+            if (z === zMax && (hash % 1) < 0.085) {
+              langIndex = LANGUAGES_117.length + (Math.floor(hash * 7.3) % SPECIAL_TAGS.length);
+              isSpecialTag = true;
+            }
+
+            const isFront = z === zMax;
+            const isEdge = isRim || isSymbol;
+            const depthNorm = (z - zMin) / Math.max(1, zMax - zMin);
+
+            voxels.push({ x: px, y: py, z: pz, langIndex, isFront, isEdge, isSymbol, isRim, isSpecialTag, depthNorm });
+          }
+        }
+      }
+
+      return voxels;
+    }
+
+    /*************************************************************************
+     * 5. BUILD CUSTOM GLSL INSTANCED VOXEL MESH (1 DRAW CALL)
+     *************************************************************************/
+    function createVoxelUniverse(atlasTexture) {
+      voxelData = buildBitcoinVoxels();
+      const count = voxelData.length;
+
+      document.getElementById('voxel-count-stat').textContent = count.toLocaleString();
+
+      const baseGeo = new THREE.BoxGeometry(0.62, 0.62, 0.56);
+
+      const uvOffsets = new Float32Array(count * 2);
+      const colors = new Float32Array(count * 3);
+      const langIndices = new Float32Array(count);
+      const phases = new Float32Array(count);
+
+      const cWarmWhite = new THREE.Color('#FFF8E7');
+      const cGold = new THREE.Color('#FFD166');
+      const cBitcoin = new THREE.Color('#F7931A');
+      const cAmber = new THREE.Color('#B85A00');
+      const cDeepAmber = new THREE.Color('#4A1E00');
+
+      const dummy = new THREE.Object3D();
+
+      // Compute clean symmetrical 3D horizontal line grid across the viewport with airy spacing
+      const cols = Math.ceil(Math.sqrt(count * 1.9));
+      const rows = Math.ceil(count / cols);
+      const gridSpacingX = 1.62;
+      const gridSpacingY = 1.72;
+
+      chainPairs = [];
+
+      for (let i = 0; i < count; i++) {
+        const v = voxelData[i];
+        const col = v.langIndex % ATLAS_COLS;
+        const row = Math.floor(v.langIndex / ATLAS_COLS);
+
+        // Symmetrical horizontal row/line coordinates for scattered opening state
+        const gCol = i % cols;
+        const gRow = Math.floor(i / cols);
+        v.gx = (gCol - (cols - 1) * 0.5) * gridSpacingX;
+        v.gy = ((rows - 1) * 0.5 - gRow) * gridSpacingY;
+        v.gz = Math.sin(gCol * 0.25) * 2.2 - 4.0;
+        v.cx = v.gx;
+        v.cy = v.gy;
+        v.cz = v.gz;
+
+        // Build subtle horizontal & sparse vertical blockchain link pairs
+        if (gCol + 1 < cols && i + 1 < count) {
+          chainPairs.push(i, i + 1);
+        }
+        if (gRow + 1 < rows && i + cols < count && (gCol % 4 === 0)) {
+          chainPairs.push(i, i + cols);
+        }
+
+        // Progressive staggered delay per block for slow-motion "one by one" live build
+        const distNorm = Math.min(1.0, Math.hypot(v.x, v.y) / 26.0);
+        v.delay = (distNorm * 0.52) + ((i / count) * 0.26);
+
+        uvOffsets[i * 2 + 0] = col / ATLAS_COLS;
+        uvOffsets[i * 2 + 1] = 1.0 - (row + 1) / ATLAS_ROWS;
+
+        langIndices[i] = v.langIndex;
+        phases[i] = (v.x * 0.08 + v.y * 0.08 + Math.random() * 1.5);
+
+        const tempColor = new THREE.Color();
+        if (v.isSpecialTag) {
+          tempColor.copy(cWarmWhite).lerp(cGold, 0.2);
+        } else if (v.isSymbol && v.isFront) {
+          tempColor.copy(cWarmWhite).lerp(cGold, 0.32);
+        } else if (v.isRim && v.isFront) {
+          tempColor.copy(cGold).lerp(cWarmWhite, 0.25);
+        } else if (v.isSymbol || v.isRim) {
+          tempColor.copy(cBitcoin).lerp(cGold, Math.random() * 0.38);
+        } else if (v.depthNorm > 0.65) {
+          tempColor.copy(cAmber).lerp(cBitcoin, 0.35);
+        } else {
+          tempColor.copy(cDeepAmber).lerp(cAmber, 0.35);
+        }
+
+        colors[i * 3 + 0] = tempColor.r;
+        colors[i * 3 + 1] = tempColor.g;
+        colors[i * 3 + 2] = tempColor.b;
+      }
+
+      baseGeo.setAttribute('aUvOffset', new THREE.InstancedBufferAttribute(uvOffsets, 2));
+      baseGeo.setAttribute('aColor', new THREE.InstancedBufferAttribute(colors, 3));
+      baseGeo.setAttribute('aLangIndex', new THREE.InstancedBufferAttribute(langIndices, 1));
+      baseGeo.setAttribute('aPhase', new THREE.InstancedBufferAttribute(phases, 1));
+
+      uniforms = {
+        uAtlas: { value: atlasTexture },
+        uTime: { value: 0 },
+        uSelectedLang: { value: -1.0 },
+        uUvScale: { value: new THREE.Vector2(1.0 / ATLAS_COLS, 1.0 / ATLAS_ROWS) }
+      };
+
+      const material = new THREE.ShaderMaterial({
+        uniforms,
+        vertexShader: `
+          attribute vec2 aUvOffset;
+          attribute vec3 aColor;
+          attribute float aLangIndex;
+          attribute float aPhase;
+
+          uniform float uTime;
+          uniform float uSelectedLang;
+          uniform vec2 uUvScale;
+
+          varying vec2 vAtlasUv;
+          varying vec3 vColor;
+          varying float vPulse;
+          varying float vDim;
+          varying float vCamDist;
+
+          void main() {
+            vAtlasUv = aUvOffset + uv * uUvScale;
+            vColor = aColor;
+
+            float wave = sin(aPhase * 1.4 - uTime * 1.8) * 0.5 + 0.5;
+            vPulse = pow(wave, 3.0);
+
+            float isSelected = (uSelectedLang < -0.5) ? 1.0 : (abs(aLangIndex - uSelectedLang) < 0.2 ? 1.0 : 0.0);
+            vDim = mix(0.11, 1.0, isSelected);
+
+            vec3 localPos = position;
+            if (uSelectedLang >= -0.5 && isSelected > 0.5) {
+              localPos *= 1.18 + 0.08 * sin(uTime * 4.0 + aPhase);
+            }
+
+            vec4 worldPos = instanceMatrix * vec4(localPos, 1.0);
+            vec4 mvPosition = modelViewMatrix * worldPos;
+            vCamDist = -mvPosition.z;
+
+            gl_Position = projectionMatrix * mvPosition;
+          }
+        `,
+        fragmentShader: `
+          uniform sampler2D uAtlas;
+
+          varying vec2 vAtlasUv;
+          varying vec3 vColor;
+          varying float vPulse;
+          varying float vDim;
+          varying float vCamDist;
+
+          void main() {
+            vec4 tex = texture2D(uAtlas, vAtlasUv);
+
+            // Auto-reveal razor-sharp words as camera zooms in closer
+            float closeBoost = smoothstep(32.0, 4.0, vCamDist);
+            vec3 baseGlow = vColor * (0.95 + vPulse * 0.5 + closeBoost * 0.55);
+
+            float lum = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
+            float textMix = mix(0.45, 1.0, closeBoost);
+            vec3 finalColor = mix(baseGlow * 0.36, baseGlow * tex.rgb * (1.75 + closeBoost * 0.65), clamp(lum * 1.35 + 0.12, 0.0, 1.0) * textMix);
+
+            finalColor += vec3(1.0, 0.96, 0.85) * vPulse * lum * 0.32;
+            finalColor *= vDim;
+
+            gl_FragColor = vec4(finalColor, 1.0);
+          }
+        `,
+        transparent: false,
+        depthWrite: true,
+        depthTest: true
+      });
+
+      voxelMesh = new THREE.InstancedMesh(baseGeo, material, count);
+      for (let i = 0; i < count; i++) {
+        const v = voxelData[i];
+        // Start in scattered symmetrical horizontal lines formation
+        dummy.position.set(v.gx, v.gy, v.gz);
+        dummy.updateMatrix();
+        voxelMesh.setMatrixAt(i, dummy.matrix);
+      }
+      voxelMesh.instanceMatrix.needsUpdate = true;
+      scene.add(voxelMesh);
+
+      // Build subtle Blockchain Light-Beam Connections between adjacent blocks
+      const segCount = chainPairs.length / 2;
+      chainPositions = new Float32Array(segCount * 2 * 3);
+      const chainProgressAttr = new Float32Array(segCount * 2);
+      const chainSeedAttr = new Float32Array(segCount * 2);
+
+      for (let s = 0; s < segCount; s++) {
+        const idxA = chainPairs[s * 2];
+        const idxB = chainPairs[s * 2 + 1];
+        const a = voxelData[idxA];
+        const b = voxelData[idxB];
+        const off = s * 6;
+        chainPositions[off + 0] = a.gx;
+        chainPositions[off + 1] = a.gy;
+        chainPositions[off + 2] = a.gz;
+        chainPositions[off + 3] = b.gx;
+        chainPositions[off + 4] = b.gy;
+        chainPositions[off + 5] = b.gz;
+
+        chainProgressAttr[s * 2] = 0.0;
+        chainProgressAttr[s * 2 + 1] = 1.0;
+
+        const seed = (s * 0.173) % 6.28318;
+        chainSeedAttr[s * 2] = seed;
+        chainSeedAttr[s * 2 + 1] = seed;
+      }
+
+      const chainGeo = new THREE.BufferGeometry();
+      chainGeo.setAttribute('position', new THREE.BufferAttribute(chainPositions, 3));
+      chainGeo.setAttribute('aEnd', new THREE.BufferAttribute(chainProgressAttr, 1));
+      chainGeo.setAttribute('aSeed', new THREE.BufferAttribute(chainSeedAttr, 1));
+
+      chainUniforms = {
+        uTime: { value: 0 },
+        uAssembly: { value: 0 }
+      };
+
+      const chainMat = new THREE.ShaderMaterial({
+        uniforms: chainUniforms,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        vertexShader: `
+          attribute float aEnd;
+          attribute float aSeed;
+          varying float vEnd;
+          varying float vSeed;
+          void main() {
+            vEnd = aEnd;
+            vSeed = aSeed;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform float uAssembly;
+          varying float vEnd;
+          varying float vSeed;
+          void main() {
+            // Faint travelling pulse wave flowing along each linked block pair
+            float pulse = sin(vEnd * 3.14159 - uTime * 1.15 + vSeed) * 0.5 + 0.5;
+            pulse = pow(pulse, 3.0);
+
+            // More visible in symmetry mode, ultra-subtle once assembled into Bitcoin
+            float modeAlpha = mix(0.22, 0.075, uAssembly);
+            float alpha = modeAlpha * (0.38 + pulse * 0.62);
+
+            vec3 beamCol = mix(vec3(0.85, 0.46, 0.04), vec3(1.0, 0.88, 0.58), pulse);
+            gl_FragColor = vec4(beamCol, alpha);
+          }
+        `
+      });
+
+      chainLines = new THREE.LineSegments(chainGeo, chainMat);
+      chainLines.frustumCulled = false;
+      scene.add(chainLines);
+    }
+
+    function updateVoxelPositions(elapsed) {
+      if (!voxelMesh || voxelData.length === 0) return;
+
+      const count = voxelData.length;
+      const span = 0.36; // Per-block flight duration inside normalized 0..1 timeline
+      const breatheAmp = (1.0 - assemblyProgress) * 0.36 + assemblyProgress * 0.08;
+
+      for (let i = 0; i < count; i++) {
+        const v = voxelData[i];
+
+        // Staggered per-block interpolation so blocks glide gracefully one by one
+        const start = v.delay * (1.0 - span);
+        const rawT = (assemblyProgress - start) / span;
+        const t = Math.max(0.0, Math.min(1.0, rawT));
+
+        // Ultra-smooth underwater sinusoidal ease-in-out
+        const ease = 0.5 - 0.5 * Math.cos(t * Math.PI);
+
+        // Gentle zero-gravity curved arc lift during mid-flight
+        const arcZ = Math.sin(ease * Math.PI) * (5.2 + (i % 7) * 0.65);
+
+        // Slow-motion underwater buoyancy bobbing
+        const floatX = (1.0 - assemblyProgress) * 0.14 * Math.sin(elapsed * 0.58 + v.gy * 0.14 + v.gx * 0.08);
+        const floatY = breatheAmp * Math.sin(elapsed * 0.72 + v.gx * 0.16 + v.gy * 0.11);
+        const floatZ = breatheAmp * 0.65 * Math.cos(elapsed * 0.64 + v.gx * 0.12 - v.gy * 0.12);
+
+        const px = (v.gx + floatX) + (v.x - (v.gx + floatX)) * ease;
+        const py = (v.gy + floatY) + (v.y - (v.gy + floatY)) * ease;
+        const pz = (v.gz + floatZ) + (v.z - (v.gz + floatZ)) * ease + arcZ;
+
+        v.cx = px;
+        v.cy = py;
+        v.cz = pz;
+
+        // Subtle weightless tilt while drifting in zero gravity
+        const tiltAmt = (1.0 - ease) * 0.09;
+        animDummy.rotation.set(
+          Math.sin(elapsed * 0.55 + v.gx * 0.2) * tiltAmt,
+          Math.cos(elapsed * 0.48 + v.gy * 0.2) * tiltAmt,
+          0
+        );
+        animDummy.position.set(px, py, pz);
+        animDummy.updateMatrix();
+        voxelMesh.setMatrixAt(i, animDummy.matrix);
+      }
+      voxelMesh.instanceMatrix.needsUpdate = true;
+
+      // Sync blockchain light-beam endpoints to the drifting/gliding blocks
+      if (chainLines && chainPositions) {
+        const segCount = chainPairs.length / 2;
+        for (let s = 0; s < segCount; s++) {
+          const a = voxelData[chainPairs[s * 2]];
+          const b = voxelData[chainPairs[s * 2 + 1]];
+          const off = s * 6;
+          chainPositions[off + 0] = a.cx;
+          chainPositions[off + 1] = a.cy;
+          chainPositions[off + 2] = a.cz;
+          chainPositions[off + 3] = b.cx;
+          chainPositions[off + 4] = b.cy;
+          chainPositions[off + 5] = b.cz;
+        }
+        chainLines.geometry.attributes.position.needsUpdate = true;
+      }
+    }
+
+    /*************************************************************************
+     * 6. ATMOSPHERIC GOLDEN HALO, ULTRA-MINOR STARFIELD & DUST
+     *************************************************************************/
+    function createAtmosphere() {
+      // Soft radial additive golden aura behind the ₿ symbol
+      const haloGeo = new THREE.PlaneGeometry(78, 78);
+      const haloMat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uTime: { value: 0 }
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          varying vec2 vUv;
+          void main() {
+            float d = distance(vUv, vec2(0.5));
+            float glow = smoothstep(0.5, 0.0, d);
+            glow = pow(glow, 2.4) * 0.24;
+            vec3 col = mix(vec3(0.55, 0.25, 0.0), vec3(1.0, 0.72, 0.22), glow * 2.5);
+            gl_FragColor = vec4(col * glow, glow);
+          }
+        `
+      });
+      haloMesh = new THREE.Mesh(haloGeo, haloMat);
+      haloMesh.position.set(0, 0, -10);
+      scene.add(haloMesh);
+
+      // Delicate floating golden dust particles
+      const dustCount = 1200;
+      const positions = new Float32Array(dustCount * 3);
+      for (let i = 0; i < dustCount; i++) {
+        const r = 16 + Math.random() * 68;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        positions[i * 3 + 0] = r * Math.sin(phi) * Math.cos(theta);
+        positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+        positions[i * 3 + 2] = r * Math.cos(phi);
+      }
+      const dustGeo = new THREE.BufferGeometry();
+      dustGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+      const dustMat = new THREE.PointsMaterial({
+        color: 0xFFD166,
+        size: 0.16,
+        transparent: true,
+        opacity: 0.52,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+
+      dustPoints = new THREE.Points(dustGeo, dustMat);
+      scene.add(dustPoints);
+
+      // Ultra-minor deep space starfield (barely visible warm-white & soft-gold dots)
+      const starCount = 420;
+      const starPos = new Float32Array(starCount * 3);
+      for (let i = 0; i < starCount; i++) {
+        const r = 95 + Math.random() * 140;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        starPos[i * 3 + 0] = r * Math.sin(phi) * Math.cos(theta);
+        starPos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+        starPos[i * 3 + 2] = r * Math.cos(phi);
+      }
+      const starGeo = new THREE.BufferGeometry();
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      const starMat = new THREE.PointsMaterial({
+        color: 0xFFF3D1,
+        size: 0.28,
+        transparent: true,
+        opacity: 0.18,
+        depthWrite: false
+      });
+      starPoints = new THREE.Points(starGeo, starMat);
+      scene.add(starPoints);
+    }
+
+    /*************************************************************************
+     * 7. CAMERA FLY-TO & 4-LEVEL ZOOM INDICATOR
+     *************************************************************************/
+    function flyCameraTo(endPos, endTarget, duration = 1.6) {
+      flyStartPos.copy(camera.position);
+      flyEndPos.copy(endPos);
+      flyStartTarget.copy(controls.target);
+      flyEndTarget.copy(endTarget);
+      flyProgress = 0;
+      flyDuration = duration;
+      flyActive = true;
+    }
+
+    function updateZoomLevelHUD() {
+      const dist = camera.position.distanceTo(controls.target);
+      const label = document.getElementById('zoom-level-label');
+
+      if (dist > 36) {
+        label.textContent = 'LEVEL 1 — DISTANCE';
+      } else if (dist > 18) {
+        label.textContent = 'LEVEL 2 — MEDIUM';
+      } else if (dist > 7) {
+        label.textContent = 'LEVEL 3 — CLOSE';
+      } else {
+        label.textContent = 'LEVEL 4 — DEEP';
+      }
+    }
+
+    function zoomByFactor(factor) {
+      flyActive = false;
+      const offset = new THREE.Vector3().subVectors(camera.position, controls.target);
+      const newLen = THREE.MathUtils.clamp(offset.length() * factor, controls.minDistance, controls.maxDistance);
+      offset.setLength(newLen);
+      flyCameraTo(controls.target.clone().add(offset), controls.target.clone(), 0.45);
+    }
+
+    function focusOnVoxel(idx) {
+      const v = voxelData[idx];
+      if (!v) return;
+      setAutoRotate(false);
+      const target = new THREE.Vector3(v.x, v.y, v.z);
+      const endPos = new THREE.Vector3(v.x + 0.15, v.y + 0.1, v.z + (v.z >= 0 ? 3.2 : -3.2));
+      flyCameraTo(endPos, target, 1.5);
+    }
+
+    function setAutoRotate(val) {
+      autoRotate = val;
+      controls.autoRotate = val;
+      const btn = document.getElementById('btn-autorotate');
+      if (val) btn.classList.add('active');
+      else btn.classList.remove('active');
+    }
+
+    function toggleAssembly(forceState) {
+      if (typeof forceState === 'boolean') {
+        isAssembled = forceState;
+      } else {
+        isAssembled = !isAssembled;
+      }
+      assemblyTarget = isAssembled ? 1.0 : 0.0;
+
+      const btn = document.getElementById('btn-assemble');
+      const label = document.getElementById('btn-assemble-label');
+      if (label) {
+        label.textContent = isAssembled ? 'Scatter' : 'Build Bitcoin';
+      }
+      if (btn) {
+        if (isAssembled) {
+          btn.classList.remove('active');
+        } else {
+          btn.classList.add('active');
+        }
+      }
+    }
+    window.toggleAssembly = toggleAssembly;
+
+    /*************************************************************************
+     * 8. UI & LANGUAGE MODAL SETUP
+     *************************************************************************/
+    function buildLanguageModal() {
+      const grid = document.getElementById('lang-grid');
+      const searchInput = document.getElementById('lang-search');
+
+      function renderList(filterText = '') {
+        const q = filterText.trim().toLowerCase();
+        grid.innerHTML = '';
+
+        LANGUAGES_117.forEach((lang) => {
+          const match =
+            !q ||
+            lang.name.toLowerCase().includes(q) ||
+            lang.nativeName.toLowerCase().includes(q) ||
+            lang.word.toLowerCase().includes(q) ||
+            lang.region.toLowerCase().includes(q) ||
+            lang.code.toLowerCase().includes(q);
+
+          if (!match) return;
+
+          const card = document.createElement('button');
+          const isActive = selectedLangId === lang.id;
+          card.className = `text-left rounded-2xl p-3 border transition-all cursor-pointer ${
+            isActive
+              ? 'bg-[#F7931A]/20 border-[#FFD166] shadow-[0_0_15px_rgba(247,147,26,0.25)]'
+              : 'bg-black/45 border-white/10 hover:border-[#FFD166]/55 hover:bg-black/75'
+          }`;
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-medium text-[#FFF8E7] truncate">${lang.name}</span>
+              <span class="font-mono-tech text-[9px] text-[#FFD166]/80 uppercase">${lang.code}</span>
+            </div>
+            <div class="text-base text-[#FFD166] font-medium truncate">${lang.word}</div>
+            <div class="text-[9px] text-[#FFF8E7]/40 uppercase tracking-[0.1em] mt-0.5 truncate">${lang.nativeName} · ${lang.meaning}</div>
+          `;
+
+          card.addEventListener('click', () => {
+            selectLanguage(lang.id);
+            closeModal();
+          });
+
+          grid.appendChild(card);
+        });
+      }
+
+      function selectLanguage(id) {
+        selectedLangId = id;
+        if (uniforms) uniforms.uSelectedLang.value = id;
+
+        const chip = document.getElementById('active-lang-chip');
+        const chipText = document.getElementById('active-lang-text');
+
+        if (id === -1) {
+          chip.classList.add('hidden');
+          document.getElementById('select-all-117-btn').classList.add('active');
+          renderList(searchInput.value);
+          return;
+        }
+
+        const lang = LANGUAGES_117[id];
+        chipText.textContent = `${lang.name} · ${lang.word}`;
+        chip.classList.remove('hidden');
+        document.getElementById('select-all-117-btn').classList.remove('active');
+
+        // Find a front-facing voxel for this language and fly to it
+        const matchIdx = voxelData.findIndex((v) => v.langIndex === id && v.isFront);
+        const fallbackIdx = voxelData.findIndex((v) => v.langIndex === id);
+        const idx = matchIdx !== -1 ? matchIdx : fallbackIdx;
+        if (idx !== -1) focusOnVoxel(idx);
+
+        renderList(searchInput.value);
+      }
+
+      const modal = document.getElementById('lang-modal');
+      function openModal() {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        renderList(searchInput.value);
+        setTimeout(() => searchInput.focus(), 60);
+      }
+      function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      document.getElementById('btn-languages').addEventListener('click', openModal);
+      document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+      searchInput.addEventListener('input', (e) => renderList(e.target.value));
+      document.getElementById('select-all-117-btn').addEventListener('click', () => {
+        selectLanguage(-1);
+        closeModal();
+      });
+      document.getElementById('clear-lang-btn').addEventListener('click', () => selectLanguage(-1));
+
+      renderList();
+    }
+
+    /*************************************************************************
+     * 9. INITIALIZATION & ANIMATION LOOP
+     *************************************************************************/
+    function init() {
+      const container = document.getElementById('canvas-container');
+      const loaderBar = document.getElementById('loader-bar');
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x000000);
+      scene.fog = new THREE.FogExp2(0x000000, 0.0085);
+
+      camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 300);
+      camera.position.copy(DEFAULT_CAM_POS);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.055;
+      controls.autoRotate = autoRotate;
+      controls.autoRotateSpeed = 0.55;
+      controls.minDistance = 1.6;
+      controls.maxDistance = 95;
+
+      // Cancel camera fly if user manually drags/zooms
+      controls.addEventListener('start', () => {
+        flyActive = false;
+      });
+
+      loaderBar.style.width = '65%';
+
+      const atlasTexture = createTextAtlas();
+      createVoxelUniverse(atlasTexture);
+      createAtmosphere();
+      buildLanguageModal();
+
+      loaderBar.style.width = '100%';
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('hidden-loader');
+      }, 420);
+
+      // Interactive control buttons
+      document.getElementById('btn-assemble').addEventListener('click', () => {
+        hasTriggeredScrollAssemble = true;
+        toggleAssembly();
+      });
+
+      // Slight scroll / wheel / trackpad gesture triggers live assembly from opening state
+      renderer.domElement.addEventListener('wheel', (e) => {
+        if (!hasTriggeredScrollAssemble && !isAssembled && Math.abs(e.deltaY) > 10) {
+          hasTriggeredScrollAssemble = true;
+          toggleAssembly(true);
+        }
+      }, { passive: true });
+
+      document.getElementById('btn-autorotate').addEventListener('click', () => {
+        setAutoRotate(!autoRotate);
+      });
+
+      document.getElementById('btn-zoom-in').addEventListener('click', () => {
+        zoomByFactor(0.68);
+      });
+
+      document.getElementById('btn-zoom-out').addEventListener('click', () => {
+        zoomByFactor(1.42);
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        flyCameraTo(DEFAULT_CAM_POS, DEFAULT_TARGET, 1.4);
+      });
+
+      document.getElementById('btn-fullscreen').addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      animate();
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+
+      if (uniforms) {
+        uniforms.uTime.value = elapsed;
+      }
+
+      if (haloMesh) {
+        haloMesh.lookAt(camera.position);
+      }
+
+      if (dustPoints) {
+        dustPoints.rotation.y = elapsed * 0.018;
+        dustPoints.rotation.x = Math.sin(elapsed * 0.05) * 0.04;
+      }
+
+      if (starPoints) {
+        starPoints.rotation.y = elapsed * 0.004;
+      }
+
+      if (chainUniforms) {
+        chainUniforms.uTime.value = elapsed;
+        chainUniforms.uAssembly.value = assemblyProgress;
+      }
+
+      // Slow-motion cinematic underwater glide (~4.5 to 5 seconds full wave)
+      const speed = assemblyTarget > assemblyProgress ? 0.21 : 0.23;
+      if (Math.abs(assemblyTarget - assemblyProgress) > 0.0005) {
+        const step = dt * speed;
+        if (assemblyProgress < assemblyTarget) {
+          assemblyProgress = Math.min(assemblyTarget, assemblyProgress + step);
+        } else {
+          assemblyProgress = Math.max(assemblyTarget, assemblyProgress - step);
+        }
+      }
+
+      // Continuously update so blocks float calmly with zero-gravity buoyancy
+      updateVoxelPositions(elapsed);
+
+      // Smooth cubic ease-in-out camera flight
+      if (flyActive) {
+        flyProgress += dt / flyDuration;
+        if (flyProgress >= 1) {
+          flyProgress = 1;
+          flyActive = false;
+        }
+        const t = flyProgress < 0.5
+          ? 4 * flyProgress * flyProgress * flyProgress
+          : 1 - Math.pow(-2 * flyProgress + 2, 3) / 2;
+
+        camera.position.lerpVectors(flyStartPos, flyEndPos, t);
+        controls.target.lerpVectors(flyStartTarget, flyEndTarget, t);
+      }
+
+      controls.update();
+      updateZoomLevelHUD();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('load', init);
+  </script>
+</body>
+</html>
